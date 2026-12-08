@@ -160,7 +160,7 @@ the Lean development, which covers the main counterexample.
 
 ## The paper
 
-The accompanying note is in `paper/` (`total-disconnectedness-essential.pdf`, LaTeX source `.tex`); it is the version posted as aiXiv:2612.02576 v1 (https://aixiv.online/abs/2612.02576).
+The accompanying note is in `paper/` (`total-disconnectedness-essential.pdf`, LaTeX source `.tex`); it is the version posted as aiXiv:2612.02576 v2 (https://aixiv.online/abs/2612.02576).
 
 ## Use of generative AI
 

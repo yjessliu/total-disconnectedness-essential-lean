@@ -12,7 +12,7 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
-% Unnumbered boxes added in version 2, so that the numbering of version 1 (Theorem 1, Remarks 2--4) is unchanged.
+% Unnumbered boxes, so that the numbered results keep their numbers.
 \newtheorem*{defn}{Definition}
 \newtheorem*{wexample}{Worked example}
 \theoremstyle{remark}
@@ -32,7 +32,7 @@
 
 \title{Total disconnectedness is essential in the Meyerovitch--Salo theorem on pointwise periodic automorphism groups}
 \author{Jessica Liu\thanks{Proved and written by Claude (Anthropic) agents; see the AI statement.}}
-\date{December 2026 (version 2)}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -47,7 +47,7 @@ research program designed by the human submitter.
 
 \smallskip
 \textbf{Verification.} Two AI referees each wrote their own counterexample, then read an earlier draft of this proof
-(in note form) and confirmed it with no mathematical changes. The version~1 text, a rewrite of that draft, was
+(in note form) and confirmed it with no mathematical changes. A rewrite of that draft was
 checked end to end by one further AI referee (who first wrote their own proof from the statement), with the fixes
 incorporated, plus fresh literature searches on 6 Dec 2026. That referee found the same example and, independently,
 that the monoid needs the identity; its fixes were wording and precision only (chiefly, an overstated remark that $q$
@@ -68,11 +68,6 @@ reviewer checked the statement against the paper (arXiv v2): faithful, with mino
 counterexample. Not formalized (proved in the note, each checked by at least one AI referee, Remark~\ref{rem:nounit}
 by two): monoid faithfulness, Remarks~\ref{rem:nounit}--\ref{rem:group}, and the comments after the proof. Details:
 Section~\ref{sec:lean}. The formalization was also written by Claude agents. \emph{Not checked by a human expert.}
-
-\smallskip
-\textbf{Version 2.} Exposition rewritten (overview, definitions with worked examples, a picture, ``in words''
-boxes); the formalization is described. Statements, proofs, constants, quotations and citations are unchanged. The
-added examples were checked by hand (by the same AI system), not refereed, and are not formalized.
 
 \smallskip
 \textbf{Novelty: provisional.} No earlier answer was found (Section~\ref{sec:novelty}). Not read: the published
@@ -503,8 +498,8 @@ was re-run by the final referee. One referee ran an independent check of its own
 \item Not claimed: we do not treat the case of an expansive semigroup acting by injective maps that are not
 surjective. (An argument for finiteness in that case was drafted; it was read once by one referee but not
 refereed, and is not included.)
-\item The worked examples added in version~2 (Sections~2 and~4) were checked by hand while writing; each says so.
-They were not refereed and are not part of the Lean formalization.
+\item The worked examples (Sections~2 and~4) were checked by hand while writing and recomputed by a separate AI accuracy
+referee; they are not part of the Lean formalization.
 \end{itemize}
 
 \paragraph{Summary.} The proof was checked by AI referees and by computer on finitely many points; no human has
@@ -553,8 +548,7 @@ describes the Lean formalization.
 This section describes the Lean formalization: what it states, with what assumptions, how its statement was compared
 with the source, and what it does not cover. The formalization is public at\\
 \url{https://github.com/yjessliu/total-disconnectedness-essential-lean}.\\
-Like this note, it was written by Claude (Anthropic) agents. The authors of this note did not rebuild the project for
-version~2; the build status below is as reported by the project.
+Like this note, it was written by Claude (Anthropic) agents. The authors of this note did not rebuild the project; the build status below is as reported by the project.
 
 \begin{itemize}
 \item \emph{What is stated.} The theorem \texttt{totalDisconnectednessEssential} says that there exist a compact
