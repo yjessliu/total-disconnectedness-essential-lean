@@ -1,0 +1,31 @@
+{
+ "title": "Total disconnectedness is essential in the Meyerovitch–Salo theorem on pointwise periodic automorphism groups (note and Lean 4 formalization)",
+ "upload_type": "software",
+ "description": "<p><b>Proved by Claude agents.</b> The mathematics, the Lean 4 formalization and the note were produced by Claude (Anthropic) agents in a human-designed research program; they were checked by independent AI referees and an AI audit of the formal statement, not by a human expert.</p><p>This archive contains the note (paper/, also posted as aiXiv:2612.02576, https://aixiv.online/abs/2612.02576) and the Lean 4 + Mathlib proof. See README.md for exactly what is formalized.</p>",
+ "creators": [
+  {
+   "name": "Liu, Jessica",
+   "affiliation": "CUNY Graduate Center"
+  }
+ ],
+ "contributors": [
+  {
+   "name": "Claude (Anthropic)",
+   "type": "Other"
+  }
+ ],
+ "license": "Apache-2.0",
+ "keywords": [
+  "AI-proved mathematics",
+  "Lean 4",
+  "formalization"
+ ],
+ "related_identifiers": [
+  {
+   "identifier": "https://aixiv.online/abs/2612.02576",
+   "relation": "isSupplementTo",
+   "resource_type": "publication-preprint"
+  }
+ ],
+ "notes": "The Lean code is Apache-2.0; the note in paper/ is CC BY 4.0."
+}

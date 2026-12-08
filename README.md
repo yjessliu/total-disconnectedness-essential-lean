@@ -158,6 +158,10 @@ the Lean development, which covers the main counterexample.
   group.
 - How the example escapes the theorem (G is not equicontinuous; q is not injective).
 
+## The paper
+
+The accompanying note is in `paper/` (`total-disconnectedness-essential.pdf`, LaTeX source `.tex`); it is the version posted as aiXiv:2612.02576 v1 (https://aixiv.online/abs/2612.02576).
+
 ## Use of generative AI
 
 The source note and this formalisation were produced by Claude (Anthropic) AI agents. The Lean statement was

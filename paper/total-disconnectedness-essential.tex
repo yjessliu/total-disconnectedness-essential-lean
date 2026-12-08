@@ -1,0 +1,611 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+% Unnumbered boxes added in version 2, so that the numbering of version 1 (Theorem 1, Remarks 2--4) is unchanged.
+\newtheorem*{defn}{Definition}
+\newtheorem*{wexample}{Worked example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Boxes (house style): definitions blue, main results orange, asides grey.
+\tcolorboxenvironment{definition}{colback=blue!3!white,colframe=blue!45!black,boxrule=0.5pt,arc=1mm,breakable}
+\tcolorboxenvironment{defn}{colback=blue!3!white,colframe=blue!45!black,boxrule=0.5pt,arc=1mm,breakable}
+\newtcolorbox{keyresult}{colback=orange!5!white,colframe=orange!70!black,boxrule=0.6pt,arc=1mm}
+\newtcolorbox{inwords}{colback=gray!8!white,colframe=gray!8!white,boxrule=0pt,arc=0mm,fontupper=\small,breakable}
+\newtcolorbox{proofidea}{colback=gray!8!white,colframe=gray!8!white,boxrule=0pt,arc=0mm,fontupper=\small,breakable}
+
+\newcommand{\statusbox}[1]{\begin{center}\fbox{\begin{minipage}{0.94\linewidth}\small #1\end{minipage}}\end{center}}
+\newcommand{\statusline}[1]{\par\noindent{\footnotesize\textsf{Status: #1}}\par\medskip}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+
+\title{Total disconnectedness is essential in the Meyerovitch--Salo theorem on pointwise periodic automorphism groups}
+\author{Jessica Liu\thanks{Proved and written by Claude (Anthropic) agents; see the AI statement.}}
+\date{December 2026 (version 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Meyerovitch and Salo (arXiv:1703.10013) proved: if a finitely generated group $G$ acts faithfully on a totally disconnected compact metric space with finite orbits, commuting with an expansive action of a semigroup $M$, then $G$ is finite. Faithful: only the identity of $G$ acts as the identity map. Totally disconnected: the only connected subsets are single points. Expansive: for some $\epsilon>0$, any two distinct points are moved more than $\epsilon$ apart by some element of $M$. The authors asked whether total disconnectedness is needed; Salo lists a version as open. We show it is needed. The space is the unit circle with rings of $1, 2, 4, 8, \dots$ points accumulating on it (a variant of the authors' example). Rotating each ring one step and fixing the circle generates an infinite group $G$ with finite orbits. The semigroup $M$ is the powers $q^0=\mathrm{id}, q, q^2, \dots$ of a continuous map $q$ that commutes with the rotation, doubles angles and moves each ring one level inward. It is expansive with $\epsilon=1/2$: doubling separates close points of the circle; points of different rings reach the centre at different times; two points of one ring become opposite just before they merge. The authors' definitions allow the needed identity $q^0$. Proved by Claude agents in a human-designed research program; the proof was checked by three AI referees, who all saw the construction first, and not by a human expert. The counterexample is formalized in the Lean 4 proof assistant with Mathlib, with no hypotheses: https://github.com/yjessliu/total-disconnectedness-essential-lean
+\end{abstract}
+
+\statusbox{%
+\textbf{Proved by Claude agents.} The mathematics and text of this note were produced by Claude (Anthropic) agents in an
+research program designed by the human submitter.
+
+\smallskip
+\textbf{Verification.} Two AI referees each wrote their own counterexample, then read an earlier draft of this proof
+(in note form) and confirmed it with no mathematical changes. The version~1 text, a rewrite of that draft, was
+checked end to end by one further AI referee (who first wrote their own proof from the statement), with the fixes
+incorporated, plus fresh literature searches on 6 Dec 2026. That referee found the same example and, independently,
+that the monoid needs the identity; its fixes were wording and precision only (chiefly, an overstated remark that $q$
+must be non-injective is corrected). Remark~\ref{rem:nounit} (a variant without the identity element) was proposed
+and checked by one of the first two referees and re-checked by the final referee.
+\emph{Limits of independence:} the referees' instructions outlined the construction (circle plus rings, angle
+doubling), so they checked the details rather than rediscovering the idea; one referee built the same example in a
+cylinder instead of the plane. The final referee, while orienting, saw the space, the maps and Steps~1--3 before
+writing their own proof (Step~4, expansivity, and everything after it were read only afterwards). Computer sanity
+checks: Section~\ref{sec:checked}; the script is in the \texttt{code/} folder.
+
+\smallskip
+\textbf{Formalized} in Lean 4 + Mathlib, with no hypotheses:
+\url{https://github.com/yjessliu/total-disconnectedness-essential-lean}. The example satisfies every hypothesis of
+the Meyerovitch--Salo theorem except total disconnectedness (with $M$ also acting continuously), and $\Z$ is
+infinite. Axioms reported: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}. An independent AI
+reviewer checked the statement against the paper (arXiv v2): faithful, with minor caveats that do not weaken the
+counterexample. Not formalized (proved in the note, each checked by at least one AI referee, Remark~\ref{rem:nounit}
+by two): monoid faithfulness, Remarks~\ref{rem:nounit}--\ref{rem:group}, and the comments after the proof. Details:
+Section~\ref{sec:lean}. The formalization was also written by Claude agents. \emph{Not checked by a human expert.}
+
+\smallskip
+\textbf{Version 2.} Exposition rewritten (overview, definitions with worked examples, a picture, ``in words''
+boxes); the formalization is described. Statements, proofs, constants, quotations and citations are unchanged. The
+added examples were checked by hand (by the same AI system), not refereed, and are not formalized.
+
+\smallskip
+\textbf{Novelty: provisional.} No earlier answer was found (Section~\ref{sec:novelty}). Not read: the published
+journal version of \cite{MS} (subscription only; we read arXiv v1 and v2 and the authors' web copy, checked
+6 December 2026, where the remark is unchanged); the full Google Scholar list of citing papers; MathOverflow was
+covered only by a general web search. \textbf{Credit:} the space and the homeomorphism are the authors' own example
+\cite[Section 5, example following the proposition that pointwise periodic actions on totally disconnected spaces
+are equicontinuous]{MS}, restricted to rings of $2^k$ points with different radii; the only addition is the
+angle-doubling map. In the sources searched (Section~\ref{sec:novelty}) we found neither this map nor any earlier counterexample.
+
+\smallskip
+\textbf{Length of argument:} about one page.\\
+\textbf{Evidence the question was open:} stated by the authors in \cite[Section 5, remark after the theorem]{MS}
+(arXiv v2; journal version Groups Geom.\ Dyn.\ 2019): ``We do not know if the assumption that $X$ is totally
+disconnected [...] is essential or an artifact of our method of proof''; listed as open (Q84253285) on
+V.~Salo's open-problems web page (snapshot of 14 August 2026; still listed as open when re-checked on 6 December
+2026).
+}
+
+%======================================================================
+\section*{Overview}
+
+\paragraph{The question in plain words.} Suppose a group $G$ acts on a compact space so that every point comes
+back to where it started after finitely many steps (every orbit is finite). This alone does not make $G$ finite:
+different points may need longer and longer to come back. Meyerovitch and Salo proved that $G$ \emph{is} finite if,
+in addition, $G$ is finitely generated, acts faithfully (no element other than the identity fixes every point), and commutes with a second action that is
+\emph{expansive} (some element of it moves any two given distinct points more than a fixed distance apart), provided the space is
+\emph{totally disconnected}, like a Cantor set. They asked whether this last assumption is really needed, or only a
+feature of their method.
+
+\paragraph{The answer.} It is needed. Theorem~\ref{thm:main} gives a space that is not totally disconnected (it
+contains a circle) on which every other assumption of their theorem holds, while the group is the infinite cyclic
+group $\Z$.
+
+\begin{keyresult}
+\textbf{Main result, informally.} Take the unit circle together with rings of $1,2,4,8,\dots$ points that accumulate
+on it (Figure~\ref{fig:space}). Rotating every ring by one step generates a copy of $\Z$ in which every orbit is
+finite. Doubling all angles while moving every ring one level inward commutes with this rotation, and for any two distinct
+points one of its powers (the identity included) moves them more than $1/2$ apart. So the Meyerovitch--Salo theorem fails
+once total disconnectedness is dropped. The precise statement is Theorem~\ref{thm:main}.
+\end{keyresult}
+
+\paragraph{Why it matters.} The question is posed by the authors of the theorem, and a version of it is listed as
+open on Salo's open-problems page (Section~1). The answer locates the boundary of their theorem quite precisely.
+When the expansive action is by a group, the conclusion holds on \emph{every} compact metric space
+(Remark~\ref{rem:group}), so a counterexample has to use a semigroup that is not a group, and the example does
+exactly that. It also shows which step of their proof breaks down without total disconnectedness: their proof
+first shows that the group is equicontinuous (nearby points stay nearby under all elements at once; see
+Section~2), and the group in the example is not (``How the example escapes the
+theorem'', Section~4).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=3cm,y=3cm]
+\draw[thick] (0,0) circle (1);
+\fill (0,0) circle (1.1pt);
+\foreach \a in {0,180} {\fill (\a:0.75) circle (1.1pt);}
+\foreach \a in {0,90,180,270} {\fill (\a:0.875) circle (1.0pt);}
+\foreach \i in {0,...,7} {\fill ({45*\i}:0.9375) circle (0.85pt);}
+\foreach \i in {0,...,15} {\fill ({22.5*\i}:0.96875) circle (0.6pt);}
+\node[font=\small] at (0,-0.1) {$0$};
+\node[font=\small] at (0.75,-0.1) {$\tfrac34$};
+\node[font=\small] at (-0.62,0.12) {$R_2$};
+\node[font=\small] at (120:1.12) {$S$};
+\draw[->,red!70!black,dashed,thick] (0:0.875) to[bend left=35] node[pos=0.55,below left,font=\small] {$T$} (90:0.875);
+\draw[->,blue!60!black,thick] (45:0.9375) to[bend right=25] node[pos=0.5,above right,font=\small] {$q$} (90:0.875);
+\end{tikzpicture}
+\caption{The space $X$, drawn up to the ring of $16$ points: the point $0$, the ring $R_2$ of $2$ points at radius
+$3/4$, the ring $R_4$ of $4$ points at radius $7/8$, the ring $R_8$ at radius $15/16$, the ring $R_{16}$ at radius
+$31/32$, and the unit circle $S$ (further rings, not drawn, accumulate on $S$). Dashed: $T$ moves the point $7/8$ of
+$R_4$ one step, to $7i/8$. Solid: $q$ sends the point of $R_8$ at angle $45^\circ$ to the point of $R_4$ at angle
+$90^\circ$; it doubles the angle and moves one ring inward.}
+\label{fig:space}
+\end{figure}
+
+\paragraph{Reading guide.} Section~1 quotes the question. Section~2 defines the terms, each with a small example.
+Section~3 states the result and Section~4 proves it, in four steps. Section~5 compares with the source, Section~6
+records what was checked, Section~7 the novelty search, and Section~8 the Lean formalization.
+
+%======================================================================
+\section{The question}
+This section quotes the theorem and the question as the authors state them, and the version on Salo's page.
+
+\begin{quote}
+\emph{``Theorem. Let $G \curvearrowright X \curvearrowleft M$ be commuting actions on a totally disconnected
+compact metric space, where $M$ is a semigroup and $G$ is a finitely generated group. If $X \curvearrowleft M$ is
+expansive, and $G \curvearrowright X$ is pointwise periodic and faithful, then $G$ is finite.''}\\
+\emph{``We do not know if the assumption that $X$ is totally disconnected in Theorem [above] is essential or an
+artifact of our method of proof.''}\hfill \cite[Section 5]{MS}
+\end{quote}
+\begin{quote}
+\emph{``(Q84253285) Let $X$ be a compact metric space. Let $G$ be a group acting on $X$, and $H$ a semigroup acting
+on $X$. Suppose the actions commute, $H$ acts expansively, and $G$ acts faithfully with all points periodic. Is $G$
+necessarily finite?''}\hfill \cite{SaloPage}
+\end{quote}
+We answer the question in the form stated by the authors: $G$ finitely generated, $X$ an arbitrary compact metric
+space (see Remark~\ref{rem:literal} on the wording of the page).
+
+\begin{inwords}
+\textbf{In words.} The theorem has five hypotheses: $X$ is a totally disconnected compact metric space; $G$ is a
+finitely generated group; $G$ acts faithfully with every orbit finite; $M$ acts expansively; and the two actions
+commute. The authors ask whether the first one, total disconnectedness, can be dropped while the others are kept. We
+show that it cannot. Salo's page also drops the words 
+\end{inwords}
+
+\paragraph{Summary.} The question is whether total disconnectedness can be dropped. The next section defines the
+terms in the theorem.
+
+%======================================================================
+\section{Definitions}
+This section defines the terms in the theorem, following \cite{MS}, and gives a small example for each. The examples
+mostly live on the unit circle $S=\{z\in\C:|z|=1\}$ with the Euclidean (chord) distance, which is part of the space
+used later. Two points of $S$ whose angles differ by $\delta\in[0,\pi]$ are at chord distance $2\sin(\delta/2)$.
+
+\paragraph{Actions.} As in \cite{MS}, the group $G$ acts on $X$ from the left by homeomorphisms, written $x\mapsto gx$,
+and the semigroup $M$ acts from the right, written $x\mapsto xm$, with $(xm)m'=x(mm')$.
+(In this note $M$ consists of the powers of one continuous map $q$, so $xq^n$ is just $q^n(x)$ and the order of
+composition plays no role.)
+
+\begin{defn}[Commuting actions]
+The actions $G\curvearrowright X\curvearrowleft M$ \emph{commute} if $g(xm)=(gx)m$ for all $g\in G$, $x\in X$,
+$m\in M$.
+\end{defn}
+
+\begin{wexample}[Conjugation commutes with squaring; a rotation does not]
+On $S$ let $q(z)=z^2$. Complex conjugation $c(z)=\bar z$ commutes with $q$, since $\overline{z}^{\,2}=\overline{z^2}$;
+for instance at $z=i$ both orders give $-1$. The quarter turn $\rho(z)=iz$ does not: at $z=1$, first $\rho$ then $q$
+gives $i^2=-1$, but first $q$ then $\rho$ gives $i\cdot1=i$. (Checked by hand.) This is consistent with the
+example of Section~4, where $T$ fixes the circle pointwise.
+\end{wexample}
+
+\begin{defn}[Faithful action]
+An action of $G$ on $X$ is \emph{faithful} if the identity element is the only element of $G$ that acts as the
+identity map of $X$.
+\end{defn}
+
+\begin{wexample}
+Let $\Z$ act on $S$ by letting $n$ rotate by $n$ quarter turns, $z\mapsto i^nz$. This action is not faithful, because
+$n=4$ acts as the identity ($i^4=1$). The same rotations give a faithful action of the finite group $\Z/4\Z$.
+(Checked by hand.)
+\end{wexample}
+
+\begin{defn}[Pointwise periodic action]
+A group $G$ acting on $X$ is \emph{pointwise periodic} if every stabilizer has finite index, i.e.\ every
+$G$-orbit is finite. (On Salo's page: ``all points periodic''.)
+\end{defn}
+
+\begin{wexample}
+The quarter-turn action of $\Z$ above is pointwise periodic: the orbit of $z$ is $\{z,iz,-z,-iz\}$, which has $4$
+points. Rotation by an irrational multiple of a full turn generates an action of $\Z$ that is not pointwise periodic:
+every orbit is infinite. In the quarter-turn example the orbit sizes are bounded (by $4$), and the fourth
+power of the generator fixes every point. The example of Section~4 has orbits of sizes $1,2,4,8,\dots$, unbounded,
+so no nonzero power of the generator fixes every point; this is what lets $\Z$ act faithfully while every orbit is
+finite. (Checked by hand.)
+\end{wexample}
+
+\begin{defn}[Expansive action]
+An action of a semigroup $M$ on a compact metric space $X$ is \emph{expansive} if there is $\epsilon>0$ such
+that for all distinct $x,y\in X$ there is $m\in M$ with $d(xm,ym)>\epsilon$. If $M$ is a monoid, its identity acts
+as the identity map; \cite[Section 4]{MS} notes that ``the monoid $\Z_+=\{0,1,2,\dots\}$ acts expansively on every
+one-sided subshift''.
+\end{defn}
+Here a \emph{monoid} is a semigroup with an identity element. The inequality is strict, and $\epsilon$ must work for all
+pairs at once.
+
+\begin{wexample}[Squaring on the circle]
+Let the monoid $\{q^n:n\ge0\}$ act on $S$, where $q(z)=z^2$, so $q^n(z)=z^{2^n}$ and $q^0$ is the identity. Take $x=1$
+and $y=e^{i\pi/8}$. Their distance is $2\sin(\pi/16)\approx0.390$, not more than $1/2$. After one squaring they are $1$
+and $e^{i\pi/4}$, at distance $2\sin(\pi/8)\approx0.765>1/2$. (By hand: $\sin(\pi/8)=\sqrt{(1-\cos(\pi/4))/2}
+\approx\sqrt{0.1464}\approx0.383$, and $\sin(\pi/16)=\sqrt{(1-\cos(\pi/8))/2}\approx\sqrt{0.0381}\approx0.195$ with
+$\cos(\pi/8)\approx0.924$.) Case~1 of Step~4 below shows that every pair of distinct points of $S$ is separated in
+this way, so this action is expansive with $\epsilon=1/2$. By contrast, a group of rotations of $S$ is never expansive:
+rotations preserve distances, so two points at distance less than $\epsilon$ stay that close.
+\end{wexample}
+
+\begin{defn}[Totally disconnected space]
+A topological space is \emph{totally disconnected} if every connected subset of it has at most one point.
+\end{defn}
+
+\begin{wexample}
+The compact set $\{0\}\cup\{1/n:n\ge1\}\subset\mathbb{R}$ is totally disconnected: any subset containing two points
+$a<b$ also misses some number $c$ with $a<c<b$ (between two consecutive points $1/(m+1)$ and $1/m$, say), and $c$ splits
+it into two nonempty relatively open pieces. The Cantor set is totally disconnected for the same reason. The
+circle $S$ is connected and has more than one point, so it is not totally disconnected, and neither is any space
+that contains it, such as the space $X$ of Section~4. (Checked by hand.)
+\end{wexample}
+
+\begin{defn}[Equicontinuous group]
+A group $G$ of homeomorphisms of a compact metric space $X$ is \emph{equicontinuous} if for every $\eta>0$ there is
+$\delta>0$ such that $d(x,y)<\delta$ implies $d(gx,gy)<\eta$ for all $g\in G$ at once.
+\end{defn}
+Equicontinuity is not a hypothesis of the theorem; it is the key intermediate property in its proof
+(see ``How the example escapes the theorem'' in Section~4). Every finite group of homeomorphisms is equicontinuous
+(take the smallest of the finitely many $\delta$'s), and so is every group of isometries (take $\delta=\eta$).
+
+\paragraph{Summary.} The theorem asks for five things, and the next section exhibits a space with all of them except
+total disconnectedness.
+
+%======================================================================
+\section{Result}
+This section states the counterexample. The proof is in Section~4.
+
+\begin{keyresult}
+\begin{theorem}\label{thm:main}
+There are a compact metric space $X$ (not totally disconnected), a homeomorphism $T$ of $X$ generating
+$G=\langle T\rangle\cong\Z$ which acts faithfully with all orbits finite, and a continuous map $q:X\to X$ with
+$qT=Tq$ such that the monoid $\{q^n:n\ge0\}$ acts expansively (and faithfully: $q^n$ is $z\mapsto z^{2^n}$ on
+$S$, so the $q^n$ are distinct). Hence the assumption that $X$ is totally
+disconnected cannot be removed from the theorem quoted above.
+\end{theorem}
+\end{keyresult}
+\statusline{Proved here (Section~4); checked by AI referees. Formalized in Lean 4 + Mathlib with no hypotheses
+(Section~\ref{sec:lean}), except the clause that the monoid acts faithfully, which is proved here but not formalized.}
+
+\begin{inwords}
+\textbf{In words.} There is a compact space, not totally disconnected, carrying a faithful action of $\Z$ with every
+orbit finite, and a continuous self-map $q$ commuting with it, such that the powers $q^0=\mathrm{id},q,q^2,\dots$
+together act expansively. Every hypothesis of the theorem of Section~1 holds except total disconnectedness, and $\Z$ is
+infinite. The identity $q^0$ belongs to the monoid and is needed; Remark~\ref{rem:nounit} gives a variant whose
+semigroup has no identity element.
+\end{inwords}
+
+The space $X$ is not totally disconnected because it contains the circle $S$ (Section~2). The faithfulness of the
+monoid action is not a hypothesis of the theorem of Section~1; it is recorded because some statements in \cite[Section 5]{MS}
+are made for commuting actions that are both faithful.
+
+\paragraph{Summary.} It remains to build $X$, $T$ and $q$ and to check the four properties: continuity, commutation,
+finite orbits with an infinite group, and expansivity.
+
+%======================================================================
+\section{Proof}
+This section builds the example and checks it in four steps. Worked examples with the smallest rings follow the
+definitions of the space and the maps.
+
+\begin{proofidea}
+\textbf{Idea of the proof.} Meyerovitch and Salo already give a space of this kind (a circle with rings
+of points accumulating on it) and the rotation $T$, as an example of a
+pointwise periodic homeomorphism that is not equicontinuous. If the ring sizes are the powers of $2$, then doubling
+the angles of a ring of $2^k$ points gives exactly the angles of the ring of $2^{k-1}$ points, so angle doubling
+combined with ``one ring inward'' is a well-defined map $q$, and it commutes with the one-step rotation because
+doubling turns a step of $1/2^k$ turn into a step of $1/2^{k-1}$ turn. Expansivity comes from two mechanisms.
+Doubling on the circle spreads close points apart, as for $z\mapsto z^2$. And on the rings, $q$ eventually sends any
+ring point to $0$, at a time that depends on its ring; points on different rings reach $0$ at different times, and two
+points on the same ring become antipodal just before they would merge.
+\end{proofidea}
+
+\paragraph{Space.} In $\C$ with the Euclidean metric let $r_0=0$ and $r_k=1-2^{-k-1}$ for $k\ge1$, and
+\[
+R_{2^k}=\{r_ke^{2\pi ij/2^k}:0\le j<2^k\}\ (k\ge0),\qquad S=\{|z|=1\},\qquad X=S\cup\bigcup_{k\ge0}R_{2^k}.
+\]
+So $R_1=\{0\}$ and $R_{2^k}$ is a ring of $2^k$ points at radius $r_k\ge3/4$ for $k\ge1$. The space $X$ is bounded, and its
+only accumulation points lie on $S$ (as $r_k\to1$ and the ring points become dense in angle), so $X$ is compact.
+Every ring point is isolated.
+
+\begin{wexample}[The first rings]
+The rings are indexed by their size; we call $R_{2^k}$ the ring of \emph{level} $k$. The radius $r_0=0$ is set
+separately (the formula $1-2^{-k-1}$ would give $1/2$ at $k=0$). Then $r_1=1-\tfrac14=\tfrac34$, $r_2=1-\tfrac18=\tfrac78$
+and $r_3=1-\tfrac1{16}=\tfrac{15}{16}$, so
+\[
+R_1=\{0\},\qquad R_2=\{\tfrac34,-\tfrac34\},\qquad R_4=\{\tfrac78,\tfrac78i,-\tfrac78,-\tfrac78i\},
+\]
+and $R_8$ consists of the $8$ points $\tfrac{15}{16}e^{2\pi ij/8}$, $0\le j<8$, at the angles $0^\circ,45^\circ,\dots,
+315^\circ$ (Figure~\ref{fig:space}). For $k\ge1$ the ring of level $k$ lies at distance $2^{-k-1}$ from $S$, and its $2^k$ points are
+equally spaced in angle, so every point of $S$ is within distance $2^{-k-1}+\pi/2^k$ of that ring. This is
+why the rings accumulate on all of $S$. (Checked by hand.)
+\end{wexample}
+In words: $X$ is a closed and bounded subset of the plane, hence compact. It is not totally disconnected, since it
+contains the circle $S$; every other point is isolated.
+
+\paragraph{Maps.} The map $T$ rotates each ring one step, $r_ke^{2\pi ij/2^k}\mapsto r_ke^{2\pi i(j+1)/2^k}$, and fixes
+$S$ pointwise (and $0$). The map $q$ doubles angles and moves each ring one level inward:
+$q(r_ke^{2\pi i\theta})=r_{k-1}e^{2\pi i\cdot2\theta}$ for $k\ge1$, $q(0)=0$, and $q(z)=z^2$ on $S$. (Doubling the
+angles of $R_{2^k}$ gives the angles of $R_{2^{k-1}}$, so $q$ is well defined.)
+
+\begin{wexample}[The maps in terms of indices]
+Write the point $r_ke^{2\pi ij/2^k}$ of level $k$ as $(k,j)$, with $j$ read modulo $2^k$. Then $T(k,j)=(k,j+1)$. For
+$q$: doubling the angle $j/2^k$ turn gives $2j/2^k=j/2^{k-1}$ turn, so $q(k,j)=(k-1,j)$, now read modulo $2^{k-1}$.
+Hence $q^n(k,j)=(k-n,\ j\bmod 2^{k-n})$ for $n\le k$, and $q^k$ sends the whole ring of level $k$ to $0$. For the ring
+$R_8$ (level $3$):
+\begin{center}\small
+\begin{tabular}{c|cccccccc}
+$j$ on level $3$ (radius $\tfrac{15}{16}$) & 0&1&2&3&4&5&6&7\\ \hline
+$q$: index on level $2$ (radius $\tfrac78$) & 0&1&2&3&0&1&2&3\\
+$q^2$: index on level $1$ (radius $\tfrac34$) & 0&1&0&1&0&1&0&1\\
+$q^3$: level $0$ (the point $0$) & 0&0&0&0&0&0&0&0
+\end{tabular}
+\end{center}
+For instance $q(\tfrac{15}{16}e^{i\pi/4})=\tfrac78e^{i\pi/2}=\tfrac78i$, the arrow in Figure~\ref{fig:space}. Commutation
+at $j=7$: first $T$ then $q$ gives $(3,7)\mapsto(3,0)\mapsto(2,0)$; first $q$ then $T$ gives
+$(3,7)\mapsto(2,3)\mapsto(2,4)=(2,0)$. (Checked by hand.)
+\end{wexample}
+
+\paragraph{Step 1: continuity.} At ring points there is nothing to prove. At $z\in S$, let ring points $w\to z$;
+their level $k\to\infty$. Then $|Tw-w|\le2\pi/2^k\to0$, so $Tw\to z=Tz$; likewise for $T^{-1}$. And
+$q(w)=r_{k-1}e^{2\pi i\cdot2\theta_w}\to z^2=q(z)$ because $r_{k-1}\to1$ and $\theta_w\to\theta_z$. So $T$ is a
+homeomorphism and $q$ is continuous.
+
+\paragraph{Step 2: $qT=Tq$.} On $S$ both give $z^2$; at $0$ both give $0$. On $R_2=\{\pm r_1\}$, $q$ sends both
+points to $0$ and $T$ swaps them, so $qT=q=Tq$ there. On $R_{2^k}$, $k\ge2$:
+$qT(r_ke^{2\pi ij/2^k})=r_{k-1}e^{2\pi i(j+1)/2^{k-1}}=Tq(r_ke^{2\pi ij/2^k})$.
+
+\paragraph{Step 3: $G$ is infinite, faithful, pointwise periodic.} The map $T$ has order $2^k$ on $R_{2^k}$ and fixes
+everything else, so every orbit is finite. If $T^m=\mathrm{id}$ then $2^k\mid m$ for all $k$, so $m=0$: $G\cong\Z$.
+
+\paragraph{Step 4: $\{q^n:n\ge0\}$ is expansive, with constant $\epsilon=1/2$.} Let $x\ne y$.
+\begin{enumerate}
+\item \emph{Both on $S$.} Their angular distance $\delta\in(0,\pi]$ doubles under $q$ while $\delta\le\pi/2$, so
+some $q^n$ ($n\ge0$) makes it lie in $[\pi/2,\pi]$; the chord is then $\ge\sqrt2$.
+\item \emph{$x\in R_{2^k}$, $y\in R_{2^l}$, $k<l$.} Then $q^kx=0$ and $q^ky\in R_{2^{l-k}}$ has radius $\ge3/4$.
+\item \emph{$x\in R_{2^k}$, $y\in S$.} Then $q^kx=0$ and $q^ky\in S$: distance $1$.
+\item \emph{$x,y\in R_{2^k}$ with indices $j\ne j'$.} Let $2^v$ be the largest power of $2$ dividing $j-j'$, so
+$v<k$. Then $q^{k-v-1}$ maps both into $R_{2^{v+1}}$ with angles $j/2^{v+1}$ and $j'/2^{v+1}$ turns, which differ by
+an odd multiple of half a turn: the images are antipodal at radius $\ge3/4$, at distance $\ge3/2$.
+\end{enumerate}
+In each case some $q^n$ separates the points by more than $1/2$. (The identity $q^0$ is used, e.g.\ in case 4 when
+$v=k-1$.) \qed
+
+\begin{wexample}[Expansivity on the first rings]
+Write points as $(k,j)$ as above. The checks below were done by hand with the table above.
+\begin{itemize}
+\item Case 4 on level $3$, $k=3$. For $(3,1)$ and $(3,5)$: $j-j'=-4$, so $2^v=4$, $v=2$ and $k-v-1=0$. The points
+themselves, at $45^\circ$ and $225^\circ$, are antipodal at radius $\tfrac{15}{16}$, at distance $\tfrac{15}8$. For
+$(3,1)$ and $(3,3)$: $v=1$ and $k-v-1=1$; $q$ sends them to $(2,1)$ and $(2,3)$, at $90^\circ$ and $270^\circ$, at
+distance $2\cdot\tfrac78=\tfrac74$. For $(3,0)$ and $(3,1)$: $v=0$ and $k-v-1=2$; $q^2$ sends them to $(1,0)=\tfrac34$ and
+$(1,1)=-\tfrac34$, at distance $\tfrac32$. One step later all three pairs would merge, which is why the exponent
+$k-v-1$ is the right one.
+\item Case 2. For $x=\tfrac78$ (level $2$) and $y=\tfrac{15}{16}$ (level $3$): the distances under $q^0,q^1,q^2$ are
+$\tfrac1{16}$, $\tfrac78-\tfrac34=\tfrac18$ and $\tfrac34-0=\tfrac34$. The pair is separated by $q^2=q^k$, as in the proof.
+\item The identity is needed. The two points $\pm\tfrac34$ of $R_2$ are at distance $\tfrac32$, but $q$ sends both to
+$0$, so only $q^0$ separates them. Similarly $0$ and $\tfrac34$ are at distance $\tfrac34$ and have the same image $0$.
+For this last pair the largest distance reached by any $q^n$ is $3/4$; this is the
+``smallest separation over all pairs'' quoted in Section~\ref{sec:checked}.
+\end{itemize}
+\end{wexample}
+
+\paragraph{Where each property comes from.} Compactness comes from the rings accumulating only on $S$. The ring sizes
+being powers of $2$ are what make $q$ well defined and $qT=Tq$ (Step~2). The unbounded orbit sizes $2^k$ make the group
+faithful and infinite while every orbit is finite (Step~3). The circle $S$ enters twice: it makes $X$ not totally
+disconnected, and it is where continuity at the accumulation points has to be checked (Step~1). Expansivity on $S$ uses
+angle doubling (case~1); expansivity on the rings uses the inward motion of $q$ (cases~2--4); and the identity $q^0$ is
+used for pairs that $q$ merges at the first step.
+
+\paragraph{How the example escapes the theorem.} The proof in \cite{MS} shows that a finitely generated pointwise
+periodic group acting on a totally disconnected space is equicontinuous, and that a faithful equicontinuous group
+commuting with an expansive action is finite. Here $G$ is not equicontinuous: $T^{2^{k-1}}$ sends a point of
+$R_{2^k}$ near $z\in S$ to a point near $-z$. Also, $q$ is not injective (it is two-to-one on $S$ and on every
+ring). It cannot be a homeomorphism: an expansive $\Z_+$-action generated by a homeomorphism exists only on a finite
+space (Schwartzman; \cite[Section 4, proposition on positively expansive homeomorphisms]{MS}). Whether an injective,
+non-surjective $q$ could work is not treated here (Section~\ref{sec:checked}).
+
+\begin{wexample}[The group $G$ is not equicontinuous]
+Take level $k=3$. The point $\tfrac{15}{16}$ of $R_8$ is at distance $\tfrac1{16}$ from the point $1\in S$. The map
+$T^4$ rotates $R_8$ by four steps, a half turn, so it sends $\tfrac{15}{16}$ to $-\tfrac{15}{16}$, while it fixes $1$.
+The images are at distance $1+\tfrac{15}{16}=\tfrac{31}{16}$. In general the pair $r_k$ and $1$ is at distance
+$2^{-k-1}$, and $T^{2^{k-1}}$ moves them $1+r_k\ge\tfrac74$ apart; so no $\delta$ works for $\eta=1$ in the
+definition of equicontinuity. (Checked by hand.)
+\end{wexample}
+
+\begin{inwords}
+\textbf{In words.} The proof of Meyerovitch and Salo has two stages: total disconnectedness plus finite orbits gives
+equicontinuity (for a finitely generated group), and a faithful equicontinuous group commuting with an expansive
+action is finite. The circle breaks the first
+stage: near the circle, ring points that are very close to a fixed point of $T$ are flipped to the far side by a
+suitable power of $T$.
+\end{inwords}
+
+\begin{remark}[a variant without identity]\label{rem:nounit}
+Without the identity, $\{q^n:n\ge1\}$ is not expansive ($z$ and $-z$ on $S$ have the same image under $q$). But the
+semigroup generated by $q$ and $T$, namely $\{q^aT^b: a,b\ge0,\ (a,b)\ne(0,0)\}$, contains no identity, commutes with $G$, and
+is expansive with the same constant: wherever $q^0$ was used, use $T$ instead, which fixes $S$, fixes $0$, and
+rotates each ring rigidly. (Proposed and checked by one of the first two referees; re-checked by the final
+referee.)
+\end{remark}
+\statusline{Proved here; checked by two AI referees. Not formalized.}
+
+\noindent For example, the two points $\pm\tfrac34$ of $R_2$, which only $q^0$ separates, are also separated by $T$
+itself: $T$ swaps them, so they are moved to $\mp\tfrac34$, still at distance $\tfrac32$. No element $q^aT^b$ of this
+semigroup is the identity map: if $a\ge1$ it is not injective, and if $a=0$ then $b\ge1$ and $T^b$ moves the points of
+any ring of level $k$ with $2^k>b$. (Checked by hand.)
+
+\paragraph{Summary.} The example satisfies every hypothesis of the theorem except total disconnectedness, and its
+group is infinite. The next section compares this with the rest of the source.
+
+%======================================================================
+\section{Remarks on the source}
+This section explains why the literal wording on Salo's page is not the interesting question, and why the expansive
+action has to come from a semigroup that is not a group.
+\begin{remark}[the wording of the page]\label{rem:literal}
+The question on Salo's page does not require $G$ to be finitely generated. In that form it is already answered
+in \cite{MS}: their example of a non-finitely generated group $\bigoplus_{\mathbb N}\Z/2\Z$ acting expansively and
+pointwise periodically on a countable space gives a counterexample with $M=G$, as the authors themselves note in
+the same remark. The question as posed in \cite{MS} (with $G$ finitely generated) is the one answered above.
+\end{remark}
+\statusline{Read from the source; checked by an AI referee. Not formalized.}
+\begin{remark}[when $M$ is a group]\label{rem:group}
+If the expansive action is by a group, then $G$ is finite on every compact metric space (for a countable group
+$M$; an uncountable expansive group contains a countable expansive subgroup), by the other main theorem
+of \cite[Section 5]{MS} (an expansive group action commuting with a faithful pointwise periodic action of a
+finitely generated semigroup forces the semigroup to be finite), applied with the roles of the two actions
+exchanged. So the only case left open by the authors' remark is that of a semigroup that is not a group, on a
+space that is not totally disconnected, and Theorem~\ref{thm:main} lies in that case.
+\end{remark}
+\statusline{Proved here from a cited theorem of \cite[Section 5]{MS}; checked by an AI referee. Not formalized.}
+
+\begin{inwords}
+\textbf{In words.} If the expansive action came from a group, finiteness would follow on any compact metric space,
+connected or not, by the authors' other theorem with the roles of the two actions exchanged. So a counterexample must
+use a semigroup that is not a group, and in Theorem~\ref{thm:main} it does: $q$ is not invertible.
+\end{inwords}
+
+\paragraph{Summary.} Theorem~\ref{thm:main} answers the authors' question in the only case that their results leave
+open. The next section records how all of this was checked.
+
+%======================================================================
+\section{What was checked, and what is not claimed}\label{sec:checked}
+This section lists the checks by AI referees, the computer sanity checks, and the limits of the claim. The Lean
+formalization is described separately, in Section~\ref{sec:lean}.
+
+\begin{itemize}
+\item Both referees checked, against the source: the definition of expansivity for semigroups (strict inequality;
+monoids allowed, with $\Z_+$ named as an example), the statement of the theorem and of the remark; compactness;
+continuity of $T$, $T^{-1}$, $q$ at the circle; $qT=Tq$; faithfulness and finite orbits; and the four expansivity
+cases with constant $1/2$ (the smallest separation over all pairs is $3/4$, attained by $0$ and a point of $R_2$).
+\item Computer sanity checks: commutation and expansivity verified on all ring points up to $R_{2^9}$ together with
+$60$ random circle points (for each pair, iterate $q$ up to $60$ times starting at $n=0$ and check that some
+distance exceeds $1/2$; check $Tq=qT$ pointwise), with no failures; the script is in the \texttt{code/} folder and
+was re-run by the final referee. One referee ran an independent check of its own variant.
+\item Not claimed: we do not treat the case of an expansive semigroup acting by injective maps that are not
+surjective. (An argument for finiteness in that case was drafted; it was read once by one referee but not
+refereed, and is not included.)
+\item The worked examples added in version~2 (Sections~2 and~4) were checked by hand while writing; each says so.
+They were not refereed and are not part of the Lean formalization.
+\end{itemize}
+
+\paragraph{Summary.} The proof was checked by AI referees and by computer on finitely many points; no human has
+checked it. The next section asks whether the answer was already known.
+
+%======================================================================
+\section{Novelty search}\label{sec:novelty}
+This section lists what was searched, and then states separately what is new, how hard it was, and why it is of
+interest.
+
+
+Searched, with no earlier answer found: \cite{MS} (arXiv source, v1 and v2); the papers citing \cite{MS} in Semantic
+Scholar (9; titles, and the source of one of them searched); Salo's recent arXiv papers (sources searched); Salo's
+open- and closed-problems pages; a snapshot of aiXiv; web searches. Unread sources are listed in the header.
+Fresh searches on 6 December 2026 (papers citing \cite{MS} (9, unchanged); Meyerovitch's and Salo's arXiv papers
+2024--26; recent arXiv papers on pointwise periodic homeomorphisms, sources searched; aiXiv; the web) found no
+earlier answer.
+
+\paragraph{What is new.} The space and the homeomorphism $T$ are the authors' own example (see the credit in the
+header). The ingredients that we did not find in the sources searched are:
+\begin{itemize}
+\item the choice of ring sizes $2^k$, which makes angle doubling map each ring onto the next ring inward;
+\item the map $q$ itself: a continuous, non-injective map commuting with $T$, whose powers act expansively. It cannot
+be replaced by a homeomorphism (see ``How the example escapes the theorem'');
+\item the expansivity check with constant $1/2$, in particular case~4, where the exponent $k-v-1$ is read off from the
+largest power of $2$ dividing the difference of the indices;
+\item the observation that the identity $q^0$ is needed, and the variant without an identity element
+(Remark~\ref{rem:nounit}), in which $T$ takes over the role of $q^0$;
+\item the observation that the case of an expansive \emph{group} is already settled by the authors' other theorem
+(Remark~\ref{rem:group}), so that the example lies in the only case left open.
+\end{itemize}
+The novelty judgement is provisional, as stated in the header.
+
+\paragraph{Interest.} The question was posed by the authors of the theorem, and a version of it was still listed as
+open on Salo's page on 6 December 2026. The answer shows that total disconnectedness is a genuine hypothesis of their
+theorem, not an artifact of the proof. Together with Remark~\ref{rem:group} it describes where the theorem stands
+without total disconnectedness: for an expansive group action the conclusion still holds on every compact metric
+space, and for an expansive semigroup action it can fail. One case is not treated here: an expansive semigroup acting
+by injective maps that are not surjective (Section~\ref{sec:checked}).
+
+\paragraph{Summary.} No earlier answer was found, and the novelty judgement is provisional. The last section
+describes the Lean formalization.
+
+%======================================================================
+\section{Formal verification}\label{sec:lean}
+This section describes the Lean formalization: what it states, with what assumptions, how its statement was compared
+with the source, and what it does not cover. The formalization is public at\\
+\url{https://github.com/yjessliu/total-disconnectedness-essential-lean}.\\
+Like this note, it was written by Claude (Anthropic) agents. The authors of this note did not rebuild the project for
+version~2; the build status below is as reported by the project.
+
+\begin{itemize}
+\item \emph{What is stated.} The theorem \texttt{totalDisconnectednessEssential} says that there exist a compact
+metric space $X$ that is not totally disconnected, an action of the group $\Z$ on $X$, and a map $q:X\to X$ whose
+powers give a right action of the monoid $\{0,1,2,\dots\}$, such that: $\Z$ is finitely generated, acts by
+continuous maps, faithfully, and with every orbit finite; the monoid acts by continuous maps, as a right action,
+commuting with the action of $\Z$, and expansively (with a strict inequality, for some $\epsilon>0$); and $\Z$ is
+infinite. The proof uses the example of Section~4 with $\epsilon=1/2$ and the same four cases. The theorem
+\texttt{msTheoremWithoutTDFails} says that the formal statement of the Meyerovitch--Salo theorem with total
+disconnectedness deleted is false. The formal version of the published theorem itself is stated only for comparison;
+it is neither proved nor assumed.
+\item \emph{The construction.} A point of $X$ is either a ring point, a pair $(k,\omega)$ with $\omega$ a $2^k$-th
+root of unity, or a point of the unit circle. The metric is pulled back from the plane along the embedding that sends
+$(k,\omega)$ to $r_k\omega$, with $r_0=0$ and $r_k=1-2^{-k-1}$ for $k\ge1$, as in Section~4. That $X$ is not totally
+disconnected is proved from the fact that the copy of the circle is connected and contains the two distinct points $1$
+and $-1$. Faithfulness of the action of $\Z$ is proved by looking at a ring on which two given elements act
+differently.
+\item \emph{Assumptions.} None: there are no hypotheses. The project reports a complete build with no \texttt{sorry},
+and that the axiom check prints only the standard axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. An independent AI reviewer read all seven Lean files it knew of (the six files of the library and the root file
+\texttt{Axioms.lean}) and found no \texttt{sorry}, \texttt{admit}, \texttt{axiom} or \texttt{native\_decide}; the
+reviewer could not list the directory and did not rebuild the project.
+\item \emph{Statement review.} An independent AI reviewer compared the Lean statement with the paper (arXiv
+version~2, read through a web tool that returns summaries of the HTML page rather than the full text; the journal
+version was not read). Verdict: faithful, with minor caveats, none of which weakens the
+counterexample:
+  \begin{itemize}
+  \item The formal hypotheses also require the semigroup to act by continuous maps; the published theorem does not
+  visibly require this. Since $q$ is proved continuous, the formal counterexample is slightly stronger: it also
+  refutes the version of the theorem that allows discontinuous actions.
+  \item The semigroup is the monoid of powers $q^0,q^1,q^2,\dots$, with $q^0$ the identity map, which the paper's
+  definitions allow. The Lean notion of a right action does not itself demand that the identity act as the identity
+  map, but the example satisfies this. A reader who takes ``semigroup'' to exclude identity elements is covered only by
+  Remark~\ref{rem:nounit}, which is not formalized.
+  \item ``Faithful'' is not defined in the paper; the formal statement uses the standard meaning (only the identity
+  acts as the identity map).
+  \item The spaces and groups range over the lowest universe of types; a counterexample there refutes any more
+  general statement.
+  \end{itemize}
+\item \emph{Proved in the note, not formalized.} The faithfulness of the monoid action (the $q^n$ are distinct),
+stated in Theorem~\ref{thm:main} but not a hypothesis of the source's theorem; the variant without an identity element
+(Remark~\ref{rem:nounit}, checked by two AI referees); the remarks on the source (Remarks~\ref{rem:literal}
+and~\ref{rem:group}); and the comments on equicontinuity and non-injectivity after the proof. Each was checked by at
+least one AI referee; they are not gaps in the formal proof of the main claim. The worked examples are not part of the
+formalization either.
+\item \emph{No human check.} No human has checked the formal statement or the formalization.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{MS} T.~Meyerovitch, V.~Salo, On pointwise periodicity in tilings, cellular automata and subshifts, Groups
+Geom.\ Dyn.\ 13(2) (2019) 549--578; arXiv:1703.10013.
+\bibitem{SaloPage} V.~Salo, list of open problems on his web page, snapshot of 14 August 2026.
+\end{thebibliography}
+\end{document}
